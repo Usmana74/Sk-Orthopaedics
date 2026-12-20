@@ -25,6 +25,39 @@ const NEEDS_WHATSAPP =
 
 const showWhatsApp = (m: Msg) => m.role === "assistant" && (m.handoff || NEEDS_WHATSAPP.test(m.content));
 
+// Random visitor ID for the per-visitor daily limit (many mobile users share one IP).
+// Kept in localStorage; if storage is blocked, a new ID is made for each page load.
+// It is not linked to any personal data and no chat history is saved.
+const VISITOR_KEY = "sk_chat_visitor_id";
+
+function newId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
+let visitorId: string | null = null;
+
+function getVisitorId(): string {
+  if (visitorId) return visitorId;
+  try {
+    const saved = localStorage.getItem(VISITOR_KEY);
+    if (saved && saved.length <= 64) {
+      visitorId = saved;
+    } else {
+      visitorId = newId();
+      localStorage.setItem(VISITOR_KEY, visitorId);
+    }
+  } catch {
+    visitorId = visitorId ?? newId();
+  }
+  return visitorId;
+}
+
 const GREETING: Msg = {
   role: "assistant",
   content:
@@ -61,6 +94,7 @@ const ChatWidget = () => {
         // Send only the conversation, without the greeting, last 6 turns.
         body: JSON.stringify({
           messages: next.slice(1).slice(-6).map(({ role, content }) => ({ role, content })),
+          visitorId: getVisitorId(),
         }),
       });
       const data = await res.json();
@@ -184,7 +218,7 @@ const ChatWidget = () => {
                 rows={1}
                 maxLength={500}
                 dir="auto"
-                placeholder="Ask about services, location, booking…"
+                placeholder="Ask a question…"
                 aria-label="Type your question"
                 className="max-h-28 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-primary focus:outline-none"
               />
