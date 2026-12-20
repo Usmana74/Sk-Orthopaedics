@@ -58,6 +58,27 @@ function getVisitorId(): string {
   return visitorId;
 }
 
+// Bot icon: body uses the text colour (currentColor); eyes and smile use the site's primary blue.
+const BotIcon = ({ className = "h-8 w-8" }: { className?: string }) => (
+  <svg viewBox="0 0 32 32" className={className} fill="none" aria-hidden="true">
+    <line x1="16" y1="4.5" x2="16" y2="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="16" cy="4" r="2" fill="currentColor" />
+    <rect x="6" y="8" width="20" height="16" rx="5" fill="currentColor" />
+    <rect x="3" y="13" width="3" height="6" rx="1.5" fill="currentColor" />
+    <rect x="26" y="13" width="3" height="6" rx="1.5" fill="currentColor" />
+    <circle cx="12" cy="15" r="2.2" className="fill-primary" />
+    <circle cx="20" cy="15" r="2.2" className="fill-primary" />
+    <path d="M12.5 19.5c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5" className="stroke-primary" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+// Small round avatar shown beside the bot's messages.
+const BotAvatar = () => (
+  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+    <BotIcon className="h-5 w-5" />
+  </span>
+);
+
 const GREETING: Msg = {
   role: "assistant",
   content:
@@ -121,9 +142,12 @@ const ChatWidget = () => {
           className="fixed bottom-40 right-4 z-50 flex h-[min(560px,calc(100dvh-180px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
+          <div className="flex items-center justify-between gap-1 bg-primary px-3 py-3 text-primary-foreground">
             <div>
-              <p className="font-semibold">SK Orthopaedics Assistant</p>
+              <p className="flex items-center gap-1.5 text-[15px] font-semibold leading-tight">
+                <BotIcon className="h-5 w-5 shrink-0" />
+                SK Orthopaedics Assistant
+              </p>
               <p className="text-xs opacity-80">Clinic info · English & اردو</p>
             </div>
             <div className="flex items-center gap-1">
@@ -131,7 +155,7 @@ const ChatWidget = () => {
                 href={WA_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-white/60 hover:bg-white/10"
+                className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold ring-1 ring-white/60 hover:bg-white/10"
               >
                 Talk to staff
               </a>
@@ -148,7 +172,8 @@ const ChatWidget = () => {
           {/* Messages */}
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-3 py-4" aria-live="polite">
             {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex items-end justify-start gap-2"}>
+                {m.role === "assistant" && <BotAvatar />}
                 <div
                   dir="auto"
                   className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
@@ -188,7 +213,8 @@ const ChatWidget = () => {
             )}
 
             {loading && (
-              <div className="flex justify-start">
+              <div className="flex items-end justify-start gap-2">
+                <BotAvatar />
                 <div className="rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-slate-500 ring-1 ring-slate-200">
                   Typing…
                 </div>
@@ -248,10 +274,7 @@ const ChatWidget = () => {
         {open ? (
           <span className="text-2xl">×</span>
         ) : (
-          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" strokeLinejoin="round" />
-            <path d="M8.5 11h.01M12 11h.01M15.5 11h.01" strokeLinecap="round" strokeWidth="3" />
-          </svg>
+          <BotIcon className="h-8 w-8" />
         )}
       </button>
     </>
