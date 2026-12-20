@@ -8,6 +8,7 @@ import { useEffect } from "react";
 // Components
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ChatWidget from "./components/ChatWidget";
 
 // Pages
 import Index from "./pages/Index";
@@ -55,6 +56,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
+        <ChatWidget />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
