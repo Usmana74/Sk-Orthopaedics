@@ -4,7 +4,7 @@ import doctorCloseup from "@/assets/doctor-suit-closeup.jpg";
 
 const DoctorIntro = () => {
   return (
-    <section className="section-padding section-gradient">
+    <section className="section-padding section-gradient overflow-x-clip">
       <div className="container-wide">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <ScrollReveal direction="left">
