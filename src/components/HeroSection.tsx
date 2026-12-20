@@ -62,7 +62,7 @@ const HeroSection = () => {
 >
   {/* Bold Name */}
   <span className="font-extrabold text-base uppercase tracking-[0.1em]">
-    Dr. Shoaib Aslam Kurer
+    Dr. Shoaib Aslam Kurrer
   </span> 
   <br />
   {/* Light Specifications */}
